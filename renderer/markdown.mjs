@@ -1,6 +1,7 @@
 import MarkdownIt from "markdown-it";
 import { tex } from "@mdit/plugin-tex";
 import katex from "katex";
+import { frontMatter } from "./front-matter.mjs";
 
 const mathRules = {
   inlineDollar: "math_inline_dollar",
@@ -20,6 +21,7 @@ function localDestination(reference) {
 
 export function createMarkdownRenderer(options) {
   const markdown = new MarkdownIt({ html: false, breaks: options.hardBreaks });
+  markdown.use(frontMatter);
   markdown.use(tex, {
     delimiters: "all",
     render: (source, displayMode) => katex.renderToString(source, {

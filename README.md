@@ -25,6 +25,8 @@ The script installs the locked renderer dependencies, compiles the Swift app for
 
 The preview supports headings, lists, tables, fenced code, and strikethrough. Relative links to Markdown files and relative images work within the open file’s folder tree. Remote images are not fetched; web and email links open in your default apps. Raw HTML is shown as text.
 
+Put YAML front matter between `---` lines at the very start of a file to display its fields above the Markdown body. Fields such as `title`, `date`, and `tags` are shown as metadata, with support for lists and nested fields.
+
 ### Markdown settings
 
 All four KaTeX delimiter pairs are enabled by default and can be turned on or off independently:

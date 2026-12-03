@@ -60,3 +60,44 @@ test("HTML stays literal and resource links target the document", () => {
   assert.match(html, /src="infty-preview:\/\/document\/local\/images\/my%20image\.png"/);
   assert.doesNotMatch(html, /<script>/);
 });
+
+test("YAML front matter displays metadata before the Markdown body", () => {
+  const source = [
+    "\uFEFF---",
+    'title: "Notes: <draft>"',
+    "tags: [math, preview]",
+    "author:",
+    "  name: Ada",
+    "description: |-",
+    "  First line",
+    "  ---",
+    "  Second line",
+    "---",
+    "# Notes",
+    "",
+    "$x^2$",
+  ].join("\r\n");
+  const html = createMarkdownRenderer(defaults).render(source);
+  assert.match(html, /^<section class="front-matter" aria-label="Document metadata">/);
+  assert.match(html, /<dt>title<\/dt><dd><span [^>]+>Notes: &lt;draft&gt;<\/span><\/dd>/);
+  assert.match(html, /<dt>tags<\/dt><dd><ul><li>.*>math<\/span><\/li><li>.*>preview<\/span><\/li><\/ul>/);
+  assert.match(html, /<dt>author<\/dt><dd><dl><dt>name<\/dt><dd><span [^>]+>Ada<\/span>/);
+  assert.match(html, /First line\n---\nSecond line/);
+  assert.match(html, /<\/section>\n<h1 id="notes">Notes<\/h1>\n/);
+  assert.match(html, /class="katex"/);
+});
+
+test("front matter only consumes a complete YAML mapping at the start", () => {
+  const markdown = createMarkdownRenderer(defaults);
+  for (const source of [
+    "---\nOrdinary heading\n---",
+    "---\ntitle: [invalid\n---\n\n# Body",
+    "---\ntitle: Unclosed\n\n# Body",
+    "# Body\n\n---\ntitle: Later\n---",
+    "```yaml\n---\ntitle: Fenced\n---\n```",
+  ]) {
+    assert.doesNotMatch(markdown.render(source), /class="front-matter"/);
+  }
+  assert.equal(markdown.render("---\nOrdinary heading\n---"),
+    '<hr>\n<h2 id="ordinary-heading">Ordinary heading</h2>\n');
+});

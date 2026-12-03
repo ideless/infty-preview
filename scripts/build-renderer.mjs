@@ -27,23 +27,28 @@ for (const font of await readdir(join(katex, "fonts"))) {
   }
 }
 
-const packages = new Set();
+const packages = new Map();
 for (const input of Object.keys(metafile.inputs)) {
   let directory = dirname(input);
   while (directory.startsWith("node_modules/")) {
+    if (packages.has(directory)) break;
     const files = await readdir(join(root, directory));
     if (files.includes("package.json")) {
-      packages.add(directory);
-      break;
+      const { name, version } = JSON.parse(await readFile(join(root, directory, "package.json"), "utf8"));
+      // A nested manifest may only set the module type for a browser build.
+      if (name && version) {
+        packages.set(directory, { name, version });
+        break;
+      }
     }
     directory = dirname(directory);
   }
 }
 
 const notices = [];
-for (const directory of [...packages].sort()) {
+for (const directory of [...packages.keys()].sort()) {
   const path = join(root, directory);
-  const { name, version } = JSON.parse(await readFile(join(path, "package.json"), "utf8"));
+  const { name, version } = packages.get(directory);
   const licenses = (await readdir(path)).filter((file) => /^licen[cs]e\b/i.test(file));
   if (!licenses.length) throw new Error(`Missing license for ${name}`);
   const text = await Promise.all(licenses.map((file) => readFile(join(path, file), "utf8")));
