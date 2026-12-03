@@ -6,6 +6,10 @@
   --line: #cbd1d9;
   --surface: #f3f5f8;
   --link: #1856b3;
+  --json-key: #174d9c;
+  --json-string: #17633b;
+  --json-number: #98410c;
+  --json-keyword: #723391;
   background: var(--paper);
   color: var(--ink);
   font: 16px/1.65 -apple-system, BlinkMacSystemFont, sans-serif;
@@ -20,6 +24,10 @@
     --line: #4c5460;
     --surface: #282c34;
     --link: #8cb9ff;
+    --json-key: #91c2ff;
+    --json-string: #9bd7a5;
+    --json-number: #ffb47c;
+    --json-keyword: #d6a6ff;
   }
 }
 
@@ -46,6 +54,23 @@ main > :first-child { margin-top: 0; }
 .front-matter dd { margin: 0; }
 .front-matter ul { margin: 0; padding-inline-start: 1.25em; }
 .front-matter-value { white-space: pre-wrap; }
+
+.json-tree {
+  color: var(--muted);
+  font: .9rem/1.6 ui-monospace, Menlo, monospace;
+  white-space: pre-wrap;
+}
+.json-tree summary { cursor: pointer; }
+.json-tree details[open] > summary > .json-collapsed { display: none; }
+.json-key { color: var(--json-key); }
+.json-string { color: var(--json-string); }
+.json-number { color: var(--json-number); }
+.json-keyword { color: var(--json-keyword); }
+.json-children {
+  border-inline-start: 1px solid var(--line);
+  margin-inline-start: .4em;
+  padding-inline-start: .9em;
+}
 
 h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 1.6em 0 .5em; }
 h1 { font-size: 2em; letter-spacing: -.02em; }

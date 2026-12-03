@@ -2,7 +2,7 @@
 
 <img src="app/AppIcon.svg" alt="Infty Preview app icon" width="128" height="128">
 
-Infty Preview is a read-only macOS app for Markdown. Open a file, keep writing in your editor, and the preview updates when you save. It supports KaTeX and works offline.
+Infty Preview is a read-only macOS app for Markdown and JSON. Open a file, keep writing in your editor, and the preview updates when you save. It supports KaTeX in Markdown and works offline.
 
 ## Build and run
 
@@ -19,11 +19,13 @@ The script installs the locked renderer dependencies, compiles the Swift app for
 
 ## Use the app
 
-- Choose **File → Open…** (⌘O) or **Open With → Infty Preview** in Finder. Supported files are UTF-8 Markdown: `.md`, `.markdown`, `.mdown`, and `.mkd`. Each file opens in its own window.
+- Choose **File → Open…** (⌘O) or **Open With → Infty Preview** in Finder. Supported files are UTF-8 Markdown (`.md`, `.markdown`, `.mdown`, `.mkd`) and JSON (`.json`). Each file opens in its own window.
 - Save in your editor to update the preview. This works with editors that overwrite the file or replace it when saving. If a file is removed, the window shows a read error and resumes previewing when the file reappears at the same path. Use **File → Reload Preview** (⌘R) to refresh manually if needed.
 - Choose **Infty Preview → Settings…** (⌘,) to configure Markdown rendering. Changes apply to open previews and are remembered between launches.
 
-The preview supports headings, lists, tables, fenced code, and strikethrough. Relative links to Markdown files and relative images work within the open file’s folder tree. Remote images are not fetched; web and email links open in your default apps. Raw HTML is shown as text.
+The JSON preview shows objects and arrays as a syntax-highlighted tree. Click a disclosure arrow to expand or collapse a branch.
+
+The Markdown preview supports headings, lists, tables, fenced code, and strikethrough. Relative links to supported files and relative images work within the open file’s folder tree. Remote images are not fetched; web and email links open in your default apps. Raw HTML is shown as text.
 
 Put YAML front matter between `---` lines at the very start of a file to display its fields above the Markdown body. Fields such as `title`, `date`, and `tags` are shown as metadata, with support for lists and nested fields.
 
@@ -44,7 +46,7 @@ Put display math on its own line. For a multiline formula, put the opening and c
 
 ## Development
 
-`Sources/InftyPreview/` contains the Swift app, its file watcher, and the bundled preview page. AppKit manages the windows and file picker; SwiftUI provides the settings UI. `renderer/` contains the Markdown-it and KaTeX integration that runs in WebKit. `package-lock.json` pins the JavaScript dependency tree, and the build includes the dependencies’ license notices in the app bundle.
+`Sources/InftyPreview/` contains the Swift app, its file watcher, and the bundled preview page. AppKit manages the windows and file picker; SwiftUI provides the settings UI. `renderer/` contains the Markdown-it and KaTeX integration and the JSON tree renderer that run in WebKit. `package-lock.json` pins the JavaScript dependency tree, and the build includes the dependencies’ license notices in the app bundle.
 
 The app icon’s editable artwork is [`app/AppIcon.svg`](app/AppIcon.svg). The app bundles the multi-resolution `app/AppIcon.icns` for Finder and the Dock.
 

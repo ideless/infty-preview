@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     static let name = "Infty Preview"
-    private static let extensions = ["md", "markdown", "mdown", "mkd"]
+    private static let extensions = ["md", "markdown", "mdown", "mkd", "json"]
     private var previews: [URL: PreviewWindowController] = [:]
     private var welcome: NSWindowController?
     private var settings: NSWindowController?
@@ -45,7 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     @objc private func chooseFile() {
         let panel = NSOpenPanel()
-        panel.title = "Open Markdown"
+        panel.title = "Open Preview"
         panel.prompt = "Open"
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = true
@@ -157,9 +157,9 @@ private struct WelcomeView: View {
                 .foregroundStyle(.tint)
                 .accessibilityHidden(true)
             Text(AppDelegate.name).font(.title2.weight(.semibold))
-            Text("Open a Markdown file to preview it.")
+            Text("Open a Markdown or JSON file to preview it.")
                 .foregroundStyle(.secondary)
-            Button("Open Markdown…", action: open)
+            Button("Open File…", action: open)
                 .keyboardShortcut(.defaultAction)
                 .padding(.top, 9)
         }

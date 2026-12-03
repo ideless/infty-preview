@@ -97,20 +97,21 @@ final class PreviewWindowController: NSWindowController, NSWindowDelegate, WKNav
 
     func renderIfNeeded() {
         guard pageReady, let content else { return }
-        let settings = RenderSettings.current
+        let isJSON = url.pathExtension.lowercased() == "json"
+        let settings = isJSON ? [:] : RenderSettings.current
         guard content != renderedContent || settings != renderedSettings else { return }
         renderedContent = content
         renderedSettings = settings
         webView.callAsyncJavaScript(
-            "updatePreview(source, options, message);",
-            arguments: ["source": content.source, "options": settings, "message": content.message],
+            "updatePreview(source, options, message, isJSON);",
+            arguments: ["source": content.source, "options": settings, "message": content.message, "isJSON": isJSON],
             in: nil, in: .page
         ) { [weak self] result in
             if case .failure = result {
                 self?.webView.evaluateJavaScript("""
                     document.querySelector('main').hidden = true;
                     const status = document.querySelector('[role=status]');
-                    status.textContent = 'The Markdown preview could not be rendered.';
+                    status.textContent = 'The preview could not be rendered.';
                     status.hidden = false;
                     """, completionHandler: nil)
             }
