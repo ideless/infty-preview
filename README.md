@@ -1,5 +1,7 @@
 # Infty Preview
 
+<img src="app/AppIcon.svg" alt="Infty Preview app icon" width="128" height="128">
+
 Infty Preview is a read-only macOS app for Markdown. Open a file, keep writing in your editor, and the preview updates when you save. It supports KaTeX and works offline.
 
 ## Build and run
@@ -41,6 +43,8 @@ Put display math on its own line. For a multiline formula, put the opening and c
 ## Development
 
 `Sources/InftyPreview/` contains the Swift app, its file watcher, and the bundled preview page. AppKit manages the windows and file picker; SwiftUI provides the settings UI. `renderer/` contains the Markdown-it and KaTeX integration that runs in WebKit. `package-lock.json` pins the JavaScript dependency tree, and the build includes the dependencies’ license notices in the app bundle.
+
+The app icon’s editable artwork is [`app/AppIcon.svg`](app/AppIcon.svg). The app bundles the multi-resolution `app/AppIcon.icns` for Finder and the Dock.
 
 Run the renderer tests and build the debug executable:
 

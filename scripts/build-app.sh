@@ -20,6 +20,7 @@ trap 'rm -rf "$staging"' EXIT
 app="$staging/Infty Preview.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp app/Info.plist "$app/Contents/Info.plist"
+cp app/AppIcon.icns "$app/Contents/Resources/"
 cp "$bin/InftyPreview" "$app/Contents/MacOS/"
 ditto "$bin/InftyPreview_InftyPreview.bundle" "$app/Contents/Resources/InftyPreview_InftyPreview.bundle"
 codesign --force --sign - "$app"

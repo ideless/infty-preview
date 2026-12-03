@@ -8,6 +8,8 @@
     <string>Infty Preview</string>
     <key>CFBundleExecutable</key>
     <string>InftyPreview</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon.icns</string>
     <key>CFBundleIdentifier</key>
     <string>org.infty-preview.app</string>
     <key>CFBundleInfoDictionaryVersion</key>
