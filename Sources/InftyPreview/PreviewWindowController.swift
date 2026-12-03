@@ -31,6 +31,8 @@ final class PreviewWindowController: NSWindowController, NSWindowDelegate, WKNav
     private var content: Content?
     private var renderedContent: Content?
     private var renderedSettings: [String: Bool]?
+    private var isJSON: Bool { url.pathExtension.lowercased() == "json" }
+    var canFind: Bool { isJSON && pageReady }
 
     init(url: URL, onClose: @escaping () -> Void, openDocument: @escaping (URL) -> Void) {
         self.url = url
@@ -95,9 +97,14 @@ final class PreviewWindowController: NSWindowController, NSWindowDelegate, WKNav
         webView.load(URLRequest(url: PreviewResources.page))
     }
 
+    func showFind() {
+        guard canFind else { return }
+        window?.makeFirstResponder(webView)
+        webView.evaluateJavaScript("showJSONSearch();", completionHandler: nil)
+    }
+
     func renderIfNeeded() {
         guard pageReady, let content else { return }
-        let isJSON = url.pathExtension.lowercased() == "json"
         let settings = isJSON ? [:] : RenderSettings.current
         guard content != renderedContent || settings != renderedSettings else { return }
         renderedContent = content
@@ -109,10 +116,14 @@ final class PreviewWindowController: NSWindowController, NSWindowDelegate, WKNav
         ) { [weak self] result in
             if case .failure = result {
                 self?.webView.evaluateJavaScript("""
-                    document.querySelector('main').hidden = true;
-                    const status = document.querySelector('[role=status]');
-                    status.textContent = 'The preview could not be rendered.';
-                    status.hidden = false;
+                    if (typeof updatePreview === 'function') {
+                        updatePreview('', {}, 'The preview could not be rendered.');
+                    } else {
+                        document.querySelector('main').hidden = true;
+                        const status = document.querySelector('[role=status]');
+                        status.textContent = 'The preview could not be rendered.';
+                        status.hidden = false;
+                    }
                     """, completionHandler: nil)
             }
         }

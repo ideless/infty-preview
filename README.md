@@ -23,7 +23,7 @@ The script installs the locked renderer dependencies, compiles the Swift app for
 - Save in your editor to update the preview. This works with editors that overwrite the file or replace it when saving. If a file is removed, the window shows a read error and resumes previewing when the file reappears at the same path. Use **File → Reload Preview** (⌘R) to refresh manually if needed.
 - Choose **Infty Preview → Settings…** (⌘,) to configure Markdown rendering. Changes apply to open previews and are remembered between launches.
 
-The JSON preview shows objects and arrays as a syntax-highlighted tree. Click a disclosure arrow to expand or collapse a branch.
+The JSON preview shows objects and arrays as a syntax-highlighted tree. Click a disclosure arrow to expand or collapse a branch. Press ⌘F to find text in keys and values, including in collapsed branches. Search is case-insensitive and matches the text as displayed. Use Return and Shift+Return to move between matches, and Esc to close search.
 
 The Markdown preview supports headings, lists, tables, fenced code, and strikethrough. Relative links to supported files and relative images work within the open file’s folder tree. Remote images are not fetched; web and email links open in your default apps. Raw HTML is shown as text.
 

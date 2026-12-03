@@ -91,12 +91,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         currentPreview?.reload(force: true)
     }
 
+    @objc private func findInPreview() {
+        currentPreview?.showFind()
+    }
+
     private var currentPreview: PreviewWindowController? {
         NSApp.keyWindow?.windowController as? PreviewWindowController
     }
 
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        menuItem.action != #selector(reloadPreview) || currentPreview != nil
+        switch menuItem.action {
+        case #selector(reloadPreview): return currentPreview != nil
+        case #selector(findInPreview): return currentPreview?.canFind == true
+        default: return true
+        }
     }
 
     private func utilityWindow<Content: View>(title: String, size: NSSize, view: Content) -> NSWindowController {
@@ -129,8 +137,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         fileMenu.addItem(withTitle: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
 
         let editMenu = addMenu("Edit", to: bar)
+        editMenu.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
         editMenu.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        editMenu.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
         editMenu.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        editMenu.addItem(.separator())
+        editMenu.addItem(withTitle: "Find…", action: #selector(findInPreview), keyEquivalent: "f").target = self
 
         let windowMenu = addMenu("Window", to: bar)
         windowMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")

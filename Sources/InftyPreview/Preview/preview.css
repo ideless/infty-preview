@@ -10,6 +10,8 @@
   --json-string: #17633b;
   --json-number: #98410c;
   --json-keyword: #723391;
+  --json-match: #ffe78c;
+  --json-current-match: #ffbb55;
   background: var(--paper);
   color: var(--ink);
   font: 16px/1.65 -apple-system, BlinkMacSystemFont, sans-serif;
@@ -35,6 +37,22 @@ body { margin: 0; }
 main, [role="status"] { max-width: 48rem; margin: 0 auto; padding: 2.5rem clamp(1.25rem, 5vw, 4rem) 4rem; }
 main > :first-child { margin-top: 0; }
 [role="status"] { color: var(--muted); white-space: pre-wrap; }
+
+.json-find:not([hidden]) {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .5rem clamp(1.25rem, 5vw, 4rem);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  font-size: .85rem;
+}
+.json-find input { flex: 1; min-width: 0; font: inherit; }
+.json-find output { color: var(--muted); white-space: nowrap; }
+.json-find button { min-width: 1.75rem; font: inherit; }
 
 .front-matter {
   background: var(--surface);
@@ -66,6 +84,12 @@ main > :first-child { margin-top: 0; }
 .json-string { color: var(--json-string); }
 .json-number { color: var(--json-number); }
 .json-keyword { color: var(--json-keyword); }
+.json-tree mark { background: var(--json-match); color: #23262c; }
+.json-tree .json-current-match {
+  background: var(--json-current-match);
+  outline: 1px solid currentColor;
+  scroll-margin-top: 3rem;
+}
 .json-children {
   border-inline-start: 1px solid var(--line);
   margin-inline-start: .4em;

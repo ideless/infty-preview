@@ -10,7 +10,14 @@
   <script defer src="vendor/preview.js"></script>
 </head>
 <body>
-  <main aria-label="Document preview"></main>
+  <div class="json-find" role="search" aria-label="Find in JSON" hidden>
+    <input type="search" placeholder="Find in JSON" aria-label="Find in JSON" spellcheck="false">
+    <output aria-live="polite"></output>
+    <button type="button" data-step="-1" aria-label="Previous match" title="Previous match (Shift+Return)">↑</button>
+    <button type="button" data-step="1" aria-label="Next match" title="Next match (Return)">↓</button>
+    <button type="button" data-close aria-label="Close search" title="Close search (Escape)">×</button>
+  </div>
+  <main aria-label="Document preview" tabindex="-1"></main>
   <p role="status" hidden></p>
 </body>
 </html>

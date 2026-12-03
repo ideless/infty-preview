@@ -3,8 +3,8 @@ function readJSON(source) {
   // Validate with the native parser, then use source tokens to keep member order,
   // duplicate keys, and numbers exactly as written.
   JSON.parse(source);
-  const root = [];
-  const stack = [root];
+  const entries = [];
+  const stack = [];
   let key;
   const tokens = /("(?:[^"\\]|\\.)*")([ \t\r\n]*:)?|[{}\[\]]|-?\d[\d.eE+-]*|true|false|null/g;
   for (const [token, string, colon] of source.matchAll(tokens)) {
@@ -13,20 +13,18 @@ function readJSON(source) {
     } else if (token === "}" || token === "]") {
       stack.pop();
     } else {
-      const value = token === "{" || token === "[" ? { opening: token, entries: [] } : token;
-      stack.at(-1).push({ key, value });
+      const value = token === "{" || token === "["
+        ? { opening: token, entries: [] }
+        : { text: token, kind: scalarKind(token) };
+      const parent = stack.at(-1);
+      const entry = { key: key === undefined ? undefined : { text: key, kind: "key" }, value, parent };
+      entries.push(entry);
+      parent?.value.entries.push(entry);
       key = undefined;
-      if (typeof value !== "string") stack.push(value.entries);
+      if (value.entries) stack.push(entry);
     }
   }
-  return root[0].value;
-}
-
-function appendToken(row, kind, text) {
-  const token = document.createElement("span");
-  token.className = `json-${kind}`;
-  token.textContent = text;
-  row.append(token);
+  return entries;
 }
 
 function scalarKind(value) {
@@ -36,20 +34,49 @@ function scalarKind(value) {
 }
 
 export function renderJSON(source, expanded) {
+  const entries = readJSON(source);
   const tree = document.createElement("div");
   tree.className = "json-tree";
+  const highlights = new Map();
+  const revealed = new Set();
+  let matches = [];
+  let activeMatch;
 
-  function renderNode(value, path, label) {
-    const isScalar = typeof value === "string";
-    const hasChildren = !isScalar && value.entries.length > 0;
-    const row = document.createElement(hasChildren ? "summary" : "div");
-    if (label !== undefined) {
-      if (typeof label === "string") appendToken(row, "key", label);
-      else row.append(String(label));
-      row.append(": ");
+  function highlight(token) {
+    if (!token.element) return;
+    const tokenMatches = highlights.get(token);
+    if (!tokenMatches) {
+      token.element.textContent = token.text;
+      return;
     }
-    if (isScalar) {
-      appendToken(row, scalarKind(value), value);
+    const parts = document.createDocumentFragment();
+    let offset = 0;
+    for (const match of tokenMatches) {
+      const mark = document.createElement("mark");
+      mark.textContent = token.text.slice(match.start, match.end);
+      parts.append(token.text.slice(offset, match.start), mark);
+      match.mark = mark;
+      offset = match.end;
+    }
+    parts.append(token.text.slice(offset));
+    token.element.replaceChildren(parts);
+  }
+
+  function appendToken(row, token) {
+    token.element = document.createElement("span");
+    token.element.className = `json-${token.kind}`;
+    highlight(token);
+    row.append(token.element);
+  }
+
+  function renderNode({ key, value }, path, index) {
+    const hasChildren = value.entries?.length > 0;
+    const row = document.createElement(hasChildren ? "summary" : "div");
+    if (key) appendToken(row, key);
+    else if (index !== undefined) row.append(String(index));
+    if (key || index !== undefined) row.append(": ");
+    if (!value.entries) {
+      appendToken(row, value);
       return row;
     }
 
@@ -75,30 +102,83 @@ export function renderJSON(source, expanded) {
       const occurrences = new Map();
       for (const [index, entry] of value.entries.entries()) {
         let segment = index;
-        if (entry.key !== undefined) {
-          const key = JSON.parse(entry.key);
+        if (entry.key) {
+          const key = JSON.parse(entry.key.text);
           const occurrence = occurrences.get(key) ?? 0;
           occurrences.set(key, occurrence + 1);
           segment = [key, occurrence];
         }
-        children.append(renderNode(entry.value, `${path}${JSON.stringify(segment)}/`, entry.key ?? index));
+        children.append(renderNode(entry, `${path}${JSON.stringify(segment)}/`, index));
       }
     }
 
-    details.open = expanded.has(path);
-    if (details.open) populate();
-    details.addEventListener("toggle", () => {
-      if (!details.isConnected) return;
+    let open;
+    function setOpen(next) {
+      open = next;
+      details.open = next;
+      if (next) populate();
+    }
+    const restore = () => setOpen(expanded.has(path));
+    value.reveal = () => {
       if (details.open) {
-        expanded.add(path);
         populate();
-      } else {
-        expanded.delete(path);
+        return;
       }
+      revealed.add(restore);
+      setOpen(true);
+    };
+    restore();
+    details.addEventListener("toggle", () => {
+      // Search opens branches temporarily; only user toggles change saved state.
+      if (!details.isConnected || details.open === open) return;
+      revealed.delete(restore);
+      if (details.open) expanded.add(path);
+      else expanded.delete(path);
+      setOpen(details.open);
     });
     return details;
   }
 
-  tree.append(renderNode(readJSON(source), ""));
-  return tree;
+  function search(query) {
+    const previousTokens = [...highlights.keys()];
+    highlights.clear();
+    for (const token of previousTokens) highlight(token);
+    for (const restore of revealed) restore();
+    revealed.clear();
+    matches = [];
+    activeMatch = undefined;
+    if (!query) return 0;
+
+    const pattern = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "giu");
+    for (const entry of entries) {
+      for (const token of [entry.key, entry.value]) {
+        if (!token || token.entries) continue;
+        const tokenMatches = [];
+        for (const { 0: text, index } of token.text.matchAll(pattern)) {
+          const match = { entry, start: index, end: index + text.length };
+          tokenMatches.push(match);
+          matches.push(match);
+        }
+        if (!tokenMatches.length) continue;
+        highlights.set(token, tokenMatches);
+        highlight(token);
+      }
+    }
+    return matches.length;
+  }
+
+  function showMatch(index) {
+    activeMatch?.mark.classList.remove("json-current-match");
+    activeMatch = matches[index];
+    const ancestors = [];
+    for (let parent = activeMatch.entry.parent; parent; parent = parent.parent) {
+      ancestors.push(parent.value);
+    }
+    for (const ancestor of ancestors.reverse()) ancestor.reveal();
+    activeMatch.mark.classList.add("json-current-match");
+    activeMatch.mark.scrollIntoView({ block: "center", inline: "nearest" });
+  }
+
+  tree.append(renderNode(entries[0], ""));
+  return { tree, search, showMatch };
 }
