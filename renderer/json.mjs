@@ -1,3 +1,5 @@
+import { markMatches, searchPattern } from "./search.mjs";
+
 function readJSON(source) {
   source = source.replace(/^\uFEFF/, "");
   // Validate with the native parser, then use source tokens to keep member order,
@@ -49,17 +51,7 @@ export function renderJSON(source, expanded) {
       token.element.textContent = token.text;
       return;
     }
-    const parts = document.createDocumentFragment();
-    let offset = 0;
-    for (const match of tokenMatches) {
-      const mark = document.createElement("mark");
-      mark.textContent = token.text.slice(match.start, match.end);
-      parts.append(token.text.slice(offset, match.start), mark);
-      match.mark = mark;
-      offset = match.end;
-    }
-    parts.append(token.text.slice(offset));
-    token.element.replaceChildren(parts);
+    token.element.replaceChildren(markMatches(token.text, tokenMatches));
   }
 
   function appendToken(row, token) {
@@ -149,7 +141,7 @@ export function renderJSON(source, expanded) {
     activeMatch = undefined;
     if (!query) return 0;
 
-    const pattern = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "giu");
+    const pattern = searchPattern(query);
     for (const entry of entries) {
       for (const token of [entry.key, entry.value]) {
         if (!token || token.entries) continue;
@@ -168,14 +160,14 @@ export function renderJSON(source, expanded) {
   }
 
   function showMatch(index) {
-    activeMatch?.mark.classList.remove("json-current-match");
+    activeMatch?.mark.classList.remove("current-match");
     activeMatch = matches[index];
     const ancestors = [];
     for (let parent = activeMatch.entry.parent; parent; parent = parent.parent) {
       ancestors.push(parent.value);
     }
     for (const ancestor of ancestors.reverse()) ancestor.reveal();
-    activeMatch.mark.classList.add("json-current-match");
+    activeMatch.mark.classList.add("current-match");
     activeMatch.mark.scrollIntoView({ block: "center", inline: "nearest" });
   }
 

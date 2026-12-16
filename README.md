@@ -20,12 +20,13 @@ The script installs the locked renderer dependencies, compiles the Swift app for
 ## Use the app
 
 - Choose **File → Open…** (⌘O) or **Open With → Infty Preview** in Finder. Supported files are UTF-8 Markdown (`.md`, `.markdown`, `.mdown`, `.mkd`) and JSON (`.json`). Each file opens in its own window.
+- Choose **Edit → Find…** (⌘F) to search the open preview. Search is case-insensitive. Press Return or Shift+Return to move between matches and Esc to close the search bar. Results update when the file changes.
 - Save in your editor to update the preview. This works with editors that overwrite the file or replace it when saving. If a file is removed, the window shows a read error and resumes previewing when the file reappears at the same path. Use **File → Reload Preview** (⌘R) to refresh manually if needed.
 - Choose **Infty Preview → Settings…** (⌘,) to configure Markdown rendering. Changes apply to open previews and are remembered between launches.
 
-The JSON preview shows objects and arrays as a syntax-highlighted tree. Click a disclosure arrow to expand or collapse a branch. Press ⌘F to find text in keys and values, including in collapsed branches. Search is case-insensitive and matches the text as displayed. Use Return and Shift+Return to move between matches, and Esc to close search.
+The JSON preview shows objects and arrays as a syntax-highlighted tree. Click a disclosure arrow to expand or collapse a branch. Find searches keys and values as displayed, including in collapsed branches.
 
-The Markdown preview supports headings, lists, tables, fenced code, and strikethrough. Relative links to supported files and relative images work within the open file’s folder tree. Remote images are not fetched; web and email links open in your default apps. Raw HTML is shown as text.
+The Markdown preview supports headings, lists, tables, fenced code, and strikethrough. Find searches rendered text, including metadata and code. A phrase can span inline formatting such as bold text and links. Relative links to supported files and relative images work within the open file’s folder tree. Remote images are not fetched; web and email links open in your default apps. Raw HTML is shown as text.
 
 Put YAML front matter between `---` lines at the very start of a file to display its fields above the Markdown body. Fields such as `title`, `date`, and `tags` are shown as metadata, with support for lists and nested fields.
 

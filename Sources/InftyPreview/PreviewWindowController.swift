@@ -32,7 +32,7 @@ final class PreviewWindowController: NSWindowController, NSWindowDelegate, WKNav
     private var renderedContent: Content?
     private var renderedSettings: [String: Bool]?
     private var isJSON: Bool { url.pathExtension.lowercased() == "json" }
-    var canFind: Bool { isJSON && pageReady }
+    var canFind: Bool { pageReady }
 
     init(url: URL, onClose: @escaping () -> Void, openDocument: @escaping (URL) -> Void) {
         self.url = url
@@ -100,7 +100,7 @@ final class PreviewWindowController: NSWindowController, NSWindowDelegate, WKNav
     func showFind() {
         guard canFind else { return }
         window?.makeFirstResponder(webView)
-        webView.evaluateJavaScript("showJSONSearch();", completionHandler: nil)
+        webView.evaluateJavaScript("showSearch();", completionHandler: nil)
     }
 
     func renderIfNeeded() {

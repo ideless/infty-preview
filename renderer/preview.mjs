@@ -1,14 +1,15 @@
 import { createMarkdownRenderer } from "./markdown.mjs";
+import { createMarkdownSearch } from "./markdown-search.mjs";
 import { renderJSON } from "./json.mjs";
 
 const article = document.querySelector("main");
 const status = document.querySelector("[role=status]");
 const expandedJSONNodes = new Set([""]);
-const findBar = document.querySelector(".json-find");
+const findBar = document.querySelector(".find-bar");
 const findInput = findBar.querySelector("input");
 const findCount = findBar.querySelector("output");
 const findButtons = findBar.querySelectorAll("[data-step]");
-let jsonPreview;
+let preview;
 let matchCount = 0;
 let matchIndex = 0;
 let lastOptions;
@@ -19,15 +20,15 @@ function showMatch() {
   for (const button of findButtons) button.disabled = matchCount === 0;
   if (matchCount) {
     findCount.textContent = `${matchIndex + 1} of ${matchCount}`;
-    jsonPreview.showMatch(matchIndex);
+    preview.showMatch(matchIndex);
   } else {
-    findCount.textContent = jsonPreview && findInput.value ? "No matches" : "";
+    findCount.textContent = preview && findInput.value ? "No matches" : "";
   }
 }
 
 function refreshSearch() {
   if (findBar.hidden) return;
-  matchCount = jsonPreview?.search(findInput.value) ?? 0;
+  matchCount = preview?.search(findInput.value) ?? 0;
   if (matchCount) matchIndex = Math.min(matchIndex, matchCount - 1);
   showMatch();
 }
@@ -40,11 +41,11 @@ function stepMatch(step) {
 
 function closeSearch() {
   findBar.hidden = true;
-  jsonPreview?.search("");
+  preview?.search("");
   article.focus({ preventScroll: true });
 }
 
-globalThis.showJSONSearch = () => {
+globalThis.showSearch = () => {
   if (findBar.hidden) {
     findBar.hidden = false;
     refreshSearch();
@@ -77,7 +78,7 @@ function showMessage(message) {
   article.hidden = true;
   status.textContent = message;
   status.hidden = false;
-  jsonPreview = undefined;
+  preview = undefined;
   refreshSearch();
 }
 
@@ -87,8 +88,8 @@ globalThis.updatePreview = (source, options, message, isJSON) => {
   const scroll = lastScroll ?? window.scrollY;
   if (isJSON) {
     try {
-      jsonPreview = renderJSON(source, expandedJSONNodes);
-      article.replaceChildren(jsonPreview.tree);
+      preview = renderJSON(source, expandedJSONNodes);
+      article.replaceChildren(preview.tree);
     } catch (error) {
       if (!(error instanceof SyntaxError)) throw error;
       return showMessage(`Invalid JSON.\n${error.message}`);
@@ -100,6 +101,7 @@ globalThis.updatePreview = (source, options, message, isJSON) => {
       lastOptions = settings;
     }
     article.innerHTML = markdown.render(source);
+    preview = createMarkdownSearch(article);
   }
 
   article.hidden = false;
