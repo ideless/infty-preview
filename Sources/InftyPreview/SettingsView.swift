@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum RenderSettings: String, CaseIterable {
-    case hardBreaks, inlineDollar, displayDollar, inlineBracket, displayBracket
+    case hardBreaks, showHTMLComments, inlineDollar, displayDollar, inlineBracket, displayBracket
 
     var defaultValue: Bool { self != .hardBreaks }
 
@@ -20,6 +20,7 @@ enum RenderSettings: String, CaseIterable {
 
 struct SettingsView: View {
     @AppStorage(RenderSettings.hardBreaks.rawValue) private var hardBreaks = RenderSettings.hardBreaks.defaultValue
+    @AppStorage(RenderSettings.showHTMLComments.rawValue) private var showHTMLComments = RenderSettings.showHTMLComments.defaultValue
     @AppStorage(RenderSettings.inlineDollar.rawValue) private var inlineDollar = RenderSettings.inlineDollar.defaultValue
     @AppStorage(RenderSettings.displayDollar.rawValue) private var displayDollar = RenderSettings.displayDollar.defaultValue
     @AppStorage(RenderSettings.inlineBracket.rawValue) private var inlineBracket = RenderSettings.inlineBracket.defaultValue
@@ -47,6 +48,10 @@ struct SettingsView: View {
                 Text(hardBreaks
                      ? "Every newline within a paragraph starts a new line."
                      : "Single newlines within a paragraph are treated like spaces.")
+            }
+
+            Section {
+                Toggle("Show HTML comments", isOn: $showHTMLComments)
             }
         }
         .formStyle(.grouped)

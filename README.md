@@ -32,6 +32,8 @@ Put YAML front matter between `---` lines at the very start of a file to display
 
 ### Markdown settings
 
+**Show HTML comments** is on by default. Inline and multiline comments such as `<!-- Review this -->` appear as muted text with a small speech bubble. The preview hides the comment markers and keeps Markdown and math inside comments literal. Turn the setting off to hide comments from the preview and Find. Code examples always show comments as written.
+
 All four KaTeX delimiter pairs are enabled by default and can be turned on or off independently:
 
 | Delimiters | Renders as | Example |

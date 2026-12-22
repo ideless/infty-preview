@@ -39,10 +39,10 @@ function textBlocks(root) {
 
   function visit(element, preserveWhitespace = false) {
     // KaTeX also emits a visually hidden copy of the formula and its TeX source.
-    if (element.matches(".katex-mathml")) return;
+    if (element.matches(".katex-mathml, .html-comment > svg")) return;
     const boundary = !element.matches("a, code, em, s, strong, span:not(.katex-display)");
     if (boundary) block = undefined;
-    const preserve = preserveWhitespace || element.matches("pre, .front-matter-value");
+    const preserve = preserveWhitespace || element.matches("pre, .front-matter-value, .html-comment");
     for (const node of element.childNodes) {
       if (node.nodeType === Node.ELEMENT_NODE) {
         visit(node, preserve);

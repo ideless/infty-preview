@@ -61,6 +61,53 @@ test("HTML stays literal and resource links target the document", () => {
   assert.doesNotMatch(html, /<script>/);
 });
 
+test("comments default to literal notes without markers and keep heading IDs stable", () => {
+  const source = "## Title<!-- **edit** $x$ <img src=x> -->\n\nA<!-- one -->B<!-- two -->C";
+  const html = createMarkdownRenderer(defaults).render(source);
+  assert.equal(html.match(/<svg aria-hidden="true"/g)?.length, 3);
+  assert.equal(html.replace(/<svg .*?<\/svg>/g, ""),
+    '<h2 id="title">Title<span class="html-comment" role="note">**edit** $x$ &lt;img src=x&gt;</span></h2>\n' +
+    '<p>A<span class="html-comment" role="note">one</span>B<span class="html-comment" role="note">two</span>C</p>\n');
+  assert.equal(createMarkdownRenderer({ ...defaults, showHTMLComments: false }).render(source),
+    '<h2 id="title">Title</h2>\n<p>ABC</p>\n');
+});
+
+test("empty comments leave no icon or empty paragraph", () => {
+  const markdown = createMarkdownRenderer(defaults);
+  assert.equal(markdown.render("A<!---->B\n\n<!-- \n  -->"), "<p>AB</p>\n");
+});
+
+test("multiline comments keep blank lines and block syntax literal, including under hard breaks", () => {
+  const source = "Before\n<!--\n# Draft\n\n$$\nx\n$$\n[link](other.md)\n-->\nAfter";
+  const markdown = createMarkdownRenderer({ ...defaults, hardBreaks: true, showHTMLComments: true });
+  assert.equal(markdown.render(source).replace(/<svg .*?<\/svg>/g, ""),
+    '<p>Before</p>\n<p class="html-comment" role="note"># Draft\n\n$$\nx\n$$\n[link](other.md)</p>\n<p>After</p>\n');
+  const hidden = createMarkdownRenderer({ ...defaults, showHTMLComments: false });
+  assert.equal(hidden.render(source), "<p>Before</p>\n<p>After</p>\n");
+  assert.equal(hidden.render("<!-- draft\n\n# note\n-->**Keep**"), "<p><strong>Keep</strong></p>\n");
+  assert.equal(hidden.render("One <!-- draft\nnote -->two"), "<p>One two</p>\n");
+});
+
+test("code, escaped markers, and unfinished comments stay visible in both modes", () => {
+  const source = [
+    "`<!-- inline -->`",
+    "```md\n<!-- fenced -->\n```",
+    "    <!-- indented -->",
+    "\\<!-- escaped -->",
+    "<!-- unfinished",
+    "# Still visible",
+  ].join("\n\n");
+  for (const showHTMLComments of [true, false]) {
+    const html = createMarkdownRenderer({ ...defaults, showHTMLComments }).render(source);
+    assert.doesNotMatch(html, /html-comment/);
+    for (const note of ["inline", "fenced", "indented", "escaped"]) {
+      assert.ok(html.includes(`&lt;!-- ${note} --&gt;`));
+    }
+    assert.match(html, /&lt;!-- unfinished/);
+    assert.match(html, /<h1 id="still-visible">Still visible<\/h1>/);
+  }
+});
+
 test("YAML front matter displays metadata before the Markdown body", () => {
   const source = [
     "\uFEFF---",
