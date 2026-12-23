@@ -128,4 +128,4 @@ pre code { background: none; font-size: inherit; padding: 0; }
 table { display: block; overflow: auto; border-collapse: collapse; }
 th, td { border: 1px solid var(--line); padding: .35em .7em; }
 th { background: var(--surface); }
-.katex-display { overflow: auto; padding: .25em 0; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: .5em 0; }
