@@ -16,6 +16,18 @@ let lastOptions;
 let markdown;
 let lastScroll;
 
+globalThis.setMarkdownFonts = (text, fallback, code, size, mathScale) => {
+  article.style.fontSize = `${size}px`;
+  article.style.setProperty("--math-scale", `${mathScale}%`);
+  article.style.setProperty("--code-font", code ? `"${CSS.escape(code)}"` : "");
+  if (text === "KaTeX_Main") {
+    const preferred = fallback ? `"${CSS.escape(fallback)}", ` : "";
+    article.style.fontFamily = `KaTeX_Main, ${preferred}"Latin Modern Roman", "CMU Serif", "Times New Roman", serif`;
+  } else {
+    article.style.fontFamily = text ? `"${CSS.escape(text)}", -apple-system, sans-serif` : "";
+  }
+};
+
 function showMatch() {
   for (const button of findButtons) button.disabled = matchCount === 0;
   if (matchCount) {

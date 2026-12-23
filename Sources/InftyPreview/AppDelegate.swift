@@ -77,7 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     @objc private func showSettings() {
         if settings == nil {
             settings = utilityWindow(
-                title: "Settings", size: NSSize(width: 460, height: 335), view: SettingsView()
+                title: "Settings", size: NSSize(width: 460, height: 540), view: SettingsView()
             )
         }
         settings?.showWindow(nil)

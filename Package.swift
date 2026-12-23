@@ -6,5 +6,6 @@ let package = Package(
     platforms: [.macOS(.v13)],
     targets: [
         .executableTarget(name: "InftyPreview", resources: [.copy("Preview")]),
+        .testTarget(name: "InftyPreviewTests", dependencies: ["InftyPreview"], path: "tests/swift"),
     ]
 )

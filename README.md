@@ -32,6 +32,13 @@ Put YAML front matter between `---` lines at the very start of a file to display
 
 ### Markdown settings
 
+Under **Markdown fonts**, choose fonts for text and code separately. These settings leave JSON previews unchanged.
+
+- **Text font** applies to headings and body text. Choose **Match Math (KaTeX)** to use the upright font bundled with KaTeX. For characters it lacks, leave **Fallback font** on **Automatic** or choose an installed font to try first.
+- **Code font** applies to inline code and code blocks. The default is **System Monospaced**.
+- Use **−** and **+** beside **Font size** to change the base size for text, code, and math from 8 to 72 px. The default is 16 px. Headings scale proportionally.
+- **Math scale** adjusts inline and display math relative to the base size. **Automatic** compares the height of lowercase letters in the text font and KaTeX Main, keeping the scale between 95% and 125%. **Match Math (KaTeX)** uses 100% on Automatic. Choose **Custom** to set a percentage from 50% to 200% for the current text font. Switch back to **Automatic** to clear that font’s override.
+
 **Show HTML comments** is on by default. Inline and multiline comments such as `<!-- Review this -->` appear as muted text with a small speech bubble. The preview hides the comment markers and keeps Markdown and math inside comments literal. Turn the setting off to hide comments from the preview and Find. Code examples always show comments as written.
 
 All four KaTeX delimiter pairs are enabled by default and can be turned on or off independently:
@@ -61,5 +68,7 @@ npm test
 npm run build
 swift build
 ```
+
+With Swift 6 or later, run `swift test` to check automatic math scaling and per-font preferences.
 
 Use `./scripts/build-app.sh` to rebuild a Finder-launchable app after changes. To check hot reload, open a Markdown file in the built app, save a change from your editor, then replace the file at the same path and save another change. The preview should update each time.

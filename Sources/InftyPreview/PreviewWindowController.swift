@@ -31,6 +31,7 @@ final class PreviewWindowController: NSWindowController, NSWindowDelegate, WKNav
     private var content: Content?
     private var renderedContent: Content?
     private var renderedSettings: [String: Bool]?
+    private var renderedFonts: MarkdownFonts?
     private var isJSON: Bool { url.pathExtension.lowercased() == "json" }
     var canFind: Bool { pageReady }
 
@@ -103,8 +104,25 @@ final class PreviewWindowController: NSWindowController, NSWindowDelegate, WKNav
         webView.evaluateJavaScript("showSearch();", completionHandler: nil)
     }
 
+    // Update styles in place to preserve the current selection and Find highlights.
+    private func applyMarkdownFonts() {
+        let fonts = MarkdownFonts()
+        guard fonts != renderedFonts else { return }
+        webView.callAsyncJavaScript(
+            "setMarkdownFonts(text, fallback, code, size, mathScale);",
+            arguments: [
+                "text": fonts.text, "fallback": fonts.fallback, "code": fonts.code,
+                "size": fonts.size, "mathScale": fonts.mathScale,
+            ],
+            in: nil, in: .page, completionHandler: nil
+        )
+        renderedFonts = fonts
+    }
+
     func renderIfNeeded() {
         guard pageReady, let content else { return }
+        if !isJSON { applyMarkdownFonts() }
+
         let settings = isJSON ? [:] : RenderSettings.current
         guard content != renderedContent || settings != renderedSettings else { return }
         renderedContent = content
@@ -132,6 +150,7 @@ final class PreviewWindowController: NSWindowController, NSWindowDelegate, WKNav
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         pageReady = true
         renderedContent = nil
+        renderedFonts = nil
         renderIfNeeded()
     }
 
